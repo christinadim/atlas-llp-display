@@ -52,7 +52,7 @@ input[type=range]{width:100%;height:30px;accent-color:var(--llp);margin:0}
 select{font:inherit;font-size:16px;color:var(--ink);background:#121a2a;border:1px solid var(--line);border-radius:8px;min-height:42px;width:100%;padding:0 10px;margin-top:4px}
 .chk{display:flex;gap:10px;align-items:center;min-height:36px;cursor:pointer}
 .chk input{width:18px;height:18px;accent-color:var(--trk)}
-#llpbox.off{opacity:.5}
+body.sm .llp-only{display:none!important}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}
 .kv dt{color:var(--mute)}
 .kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
@@ -103,7 +103,7 @@ h1 small{font-size:13px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
-<body>
+<body class="sm">
 <div class="app">
 <header>
   <h1>ATLAS long-lived particle event display<small>Prompt Standard Model jets vs displaced, delayed decays of heavy long-lived particles</small></h1>
@@ -117,7 +117,7 @@ h1 small{font-size:13px}
 </header>
 
 <aside id="left">
-  <div class="sec" id="llpbox">
+  <div class="sec llp-only" id="llpbox">
     <h2>LLP parameters</h2>
     <label class="row" for="sm"><span class="lv">Mass <b id="vm"></b></span></label>
     <input type="range" id="sm" min="500" max="3000" step="50" value="1000">
@@ -157,15 +157,15 @@ h1 small{font-size:13px}
     <label class="chk"><input type="checkbox" id="cTrk" checked>Tracks and jet cones</label>
     <label class="chk"><input type="checkbox" id="cID" checked>Inner detector</label>
     <label class="chk"><input type="checkbox" id="cMS" checked>Muon spectrometer</label>
-    <p class="note">Drag or swipe to rotate about the vertical (y) axis, scroll or pinch to zoom. Click or tap a cell for its details. Click or tap a particle (track, jet cone, LLP path, decay vertex, collision point) to show or hide its label.</p>
+    <p class="note">Drag or swipe to rotate about the vertical (y) axis, scroll or pinch to zoom. Click or tap a cell for its details. Click or tap a particle (track, jet cone<span class="llp-only">, LLP path, decay vertex</span>, collision point) to show or hide its label.</p>
   </div>
   <div class="sec">
     <h2>What to look for</h2>
     <ul class="ex">
       <li>Prompt jets start at the collision point at t = 0: tracks from the centre, energy shared between LAr and Tile, Δt ≈ 0.</li>
-      <li>A heavy LLP is neutral and slow (β &lt; 1): no track until it decays at a displaced vertex, so its jets start deep and late.</li>
-      <li>With 2 or 3 quarks the decay is done in the LLP rest frame (massless quarks sharing the mass m) and boosted to the lab, so the quark momenta add up to the LLP momentum. With 1 quark it simply carries the LLP momentum.</li>
-      <li>Decay in Tile: no tracks, little or no LAr energy, cells arrive nanoseconds late. Heavier mass means lower β and a larger delay.</li>
+      <li class="llp-only">A heavy LLP is neutral and slow (β &lt; 1): no track until it decays at a displaced vertex, so its jets start deep and late.</li>
+      <li class="llp-only">With 2 or 3 quarks the decay is done in the LLP rest frame (massless quarks sharing the mass m) and boosted to the lab, so the quark momenta add up to the LLP momentum. With 1 quark it simply carries the LLP momentum.</li>
+      <li class="llp-only">Decay in Tile: no tracks, little or no LAr energy, cells arrive nanoseconds late. Heavier mass means lower β and a larger delay.</li>
     </ul>
     <p class="note">Toy simulation, not ATLAS data. Cell granularity is coarsened from the real detector; layer boundaries follow the ATLAS detector paper (JINST 3 S08003).</p>
   </div>
@@ -194,10 +194,10 @@ h1 small{font-size:13px}
       <div><span class="dot" style="background:#fff6c8;box-shadow:0 0 8px #ffe680"></span>Collision point (0, 0, 0)</div>
       <div><span class="sw ln" style="background:var(--trk)"></span>Prompt tracks and jet cones</div>
       <div><span class="sw" style="background:linear-gradient(90deg,#ffd24a,#ff7a1a,#ff2a2a)"></span>Prompt jet energy, low to high</div>
-      <div><span class="sw dash"></span>LLP flight (neutral, invisible)</div>
-      <div><span class="dot" style="background:var(--llp);box-shadow:0 0 8px var(--llp)"></span>Displaced decay vertex</div>
-      <div><span class="sw ln" style="background:var(--disp)"></span>Displaced tracks and jet cone</div>
-      <div><span class="sw" style="background:linear-gradient(90deg,#6a4cff,#c23bff,#ff5ad9)"></span>LLP jet energy, low to high</div>
+      <div class="llp-only"><span class="sw dash"></span>LLP flight (neutral, invisible)</div>
+      <div class="llp-only"><span class="dot" style="background:var(--llp);box-shadow:0 0 8px var(--llp)"></span>Displaced decay vertex</div>
+      <div class="llp-only"><span class="sw ln" style="background:var(--disp)"></span>Displaced tracks and jet cone</div>
+      <div class="llp-only"><span class="sw" style="background:linear-gradient(90deg,#6a4cff,#c23bff,#ff5ad9)"></span>LLP jet energy, low to high</div>
       <div><span class="sw ln" style="background:var(--mu)"></span>Prompt muon</div>
       <div><span class="sw" style="background:var(--lar);opacity:.6"></span>LAr cells (EM, HEC, FCal)</div>
       <div><span class="sw" style="background:var(--tile);opacity:.6"></span>Tile cells</div>
@@ -744,7 +744,7 @@ function renderReadouts() {
   const P = (a, b) => Math.exp(-a / lam) - (b === Infinity ? 0 : Math.exp(-b / lam));
   const rows = [['Inner detector', 0, 1.15], ['Solenoid, cryostat', 1.15, 1.5], ['Calorimeters', 1.5, 4.25], ['Muon system', 4.25, 12], ['Escapes', 12, Infinity]];
   $('bars').innerHTML = rows.map(([n, a, b]) => { const p = P(a, b); return `<div><span>${n}</span><i style="width:${(p * 100).toFixed(1)}%"></i><span>${(p * 100).toFixed(p < 0.1 ? 1 : 0)}%</span></div>`; }).join('');
-  $('llpbox').classList.toggle('off', S.mode !== 'LLP');
+  document.body.classList.toggle('sm', S.mode === 'SM');   // hide every LLP-only element under the Standard Model tab
 }
 
 /* ---------------- interaction ---------------- */
